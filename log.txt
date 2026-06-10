@@ -1,0 +1,15 @@
+Usage:
+  init_pyproject.sh <python-version> <project-dir> [options]
+
+Examples:
+  init_pyproject.sh 3.11 ./my_project
+  init_pyproject.sh 3.12 ./prefix-suffix --profile full
+  init_pyproject.sh 3.11 ./practice_cli --profile cli --no-pre-commit
+
+Options:
+  --profile <basic|cli|full>  Project profile. Default: full
+  --no-git                    Do not run git init
+  --no-vscode                 Do not create .vscode files
+  --no-pre-commit             Do not create/install pre-commit hooks
+  --no-checks                 Skip initial black/isort/pytest checks
+  -h, --help                  Show this help message
