@@ -5,6 +5,11 @@
 ## Features
 
 - uv-based Python installation and virtual environment creation
+- Runtime and development dependency separation
+- `[project.dependencies]` for runtime dependencies
+- `[dependency-groups].dev` for development tools
+- `uv sync` for development setup
+- `uv sync --no-dev` for production-style setup
 - Python target version argument
 - Project directory argument
 - `prefix-suffix` project names converted to `prefix_suffix` Python package names
@@ -129,12 +134,65 @@ prefix-suffix/
 ├── README.md
 ├── main.py
 ├── pyproject.toml
-└── requirements.txt
+└── uv.lock
+```
+
+## Dependency Model
+
+Runtime dependencies go here:
+
+```toml
+[project]
+dependencies = []
+```
+
+Development dependencies go here:
+
+```toml
+[dependency-groups]
+dev = [
+    "black",
+    "coverage",
+    "isort",
+    "mypy",
+    "pre-commit",
+    "pylint",
+    "pytest",
+    "ruff",
+]
+```
+
+Development environment:
+
+```bash
+uv sync
+```
+
+Production-style environment without development tools:
+
+```bash
+uv sync --no-dev
+```
+
+## Add dependencies
+
+Runtime dependency:
+
+```bash
+uv add requests
+```
+
+Development dependency:
+
+```bash
+uv add --dev pytest
 ```
 
 ## Common commands
 
 ```bash
+make sync
+make sync-prod
 make run
 make run-input
 make test
@@ -305,8 +363,11 @@ This initializer uses:
 uv python install <version>
 uv python pin <version>
 uv venv --python <version> .venv
-uv pip install --python .venv/bin/python ...
+uv sync
 ```
+
+Runtime packages should be added with `uv add`.
+Development tools should be added with `uv add --dev`.
 
 The generated Makefile calls `.venv/bin/...` commands directly, so most commands work even without manually activating the virtual environment.
 
@@ -321,3 +382,24 @@ git init
 automatically.
 
 This is useful because `pre-commit` expects the project to be inside a Git repository.
+
+
+## Why uv dependency groups?
+
+`uv add --dev` installs development tools in the development environment, but records them separately from runtime dependencies.
+
+That means:
+
+```bash
+uv sync
+```
+
+installs runtime + dev dependencies.
+
+```bash
+uv sync --no-dev
+```
+
+installs runtime dependencies only.
+
+This keeps production-style environments lighter and cleaner.

@@ -94,16 +94,6 @@ fi
 
 VENV_PYTHON=".venv/bin/python"
 
-echo "개발 도구를 설치합니다."
-uv pip install --python "$VENV_PYTHON" \
-    black \
-    pylint \
-    pytest \
-    isort \
-    ruff \
-    mypy \
-    coverage \
-    pre-commit
 
 echo "프로젝트 디렉토리 구조를 생성합니다."
 mkdir -p ".vscode"
@@ -434,6 +424,26 @@ chmod +x "scripts/update_hooks.sh"
 
 echo "pyproject.toml을 생성합니다."
 cat > "pyproject.toml" <<EOF
+[project]
+name = "${PACKAGE_NAME}"
+version = "0.1.0"
+description = "Python project initialized with uv."
+readme = "README.md"
+requires-python = ">=${PYTHON_VERSION}"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "black",
+    "coverage",
+    "isort",
+    "mypy",
+    "pre-commit",
+    "pylint",
+    "pytest",
+    "ruff",
+]
+
 [tool.black]
 line-length = 88
 target-version = ["${PY_TARGET}"]
@@ -485,8 +495,12 @@ show_missing = true
 skip_covered = true
 EOF
 
+echo "uv dev 환경을 동기화합니다."
+uv sync
+
 echo "Makefile을 생성합니다."
 cat > "Makefile" <<'EOF'
+UV := uv
 PYTHON := .venv/bin/python
 BLACK := .venv/bin/black
 ISORT := .venv/bin/isort
@@ -496,7 +510,13 @@ PYTEST := .venv/bin/pytest
 MYPY := .venv/bin/mypy
 COVERAGE := .venv/bin/coverage
 
-.PHONY: run run-input test lint format type coverage check build update-hooks clean
+.PHONY: sync sync-prod run run-input test lint format type coverage check build update-hooks clean
+
+sync:
+	$(UV) sync
+
+sync-prod:
+	$(UV) sync --no-dev
 
 run:
 	PYTHONPATH=src $(PYTHON) main.py
@@ -559,12 +579,55 @@ This project was initialized with a uv-based Python project initializer.
 ${PYTHON_VERSION}
 \`\`\`
 
-## Setup
+## Dependency Model
+
+Runtime dependencies are stored in:
+
+\`\`\`toml
+[project]
+dependencies = []
+\`\`\`
+
+Development dependencies are stored in:
+
+\`\`\`toml
+[dependency-groups]
+dev = [
+    "black",
+    "coverage",
+    "isort",
+    "mypy",
+    "pre-commit",
+    "pylint",
+    "pytest",
+    "ruff",
+]
+\`\`\`
+
+Development setup:
 
 \`\`\`bash
-uv python install ${PYTHON_VERSION}
-uv venv --python ${PYTHON_VERSION} .venv
-uv pip install --python .venv/bin/python -r requirements.txt
+uv sync
+\`\`\`
+
+Production-style setup without development tools:
+
+\`\`\`bash
+uv sync --no-dev
+\`\`\`
+
+## Add Dependencies
+
+Runtime dependency:
+
+\`\`\`bash
+uv add requests
+\`\`\`
+
+Development dependency:
+
+\`\`\`bash
+uv add --dev pytest
 \`\`\`
 
 ## Run
@@ -696,8 +759,6 @@ repos:
       - id: mypy
 EOF
 
-echo "requirements.txt를 생성합니다."
-uv pip freeze --python "$VENV_PYTHON" > requirements.txt
 
 echo "pre-commit Git hook을 설치합니다."
 "$VENV_PYTHON" -m pre_commit install
@@ -718,6 +779,8 @@ echo "VSCode 열기:"
 echo "code ."
 echo ""
 echo "자주 쓰는 명령어:"
+echo "make sync"
+echo "make sync-prod"
 echo "make run"
 echo "make run-input"
 echo "make test"
