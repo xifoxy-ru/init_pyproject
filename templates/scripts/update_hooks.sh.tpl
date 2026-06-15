@@ -8,5 +8,5 @@ if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     exit 1
 fi
 
-.venv/bin/python scripts/update_hooks.py
-.venv/bin/pre-commit run --all-files
+uv run python scripts/update_hooks.py
+uv run pre-commit run --all-files

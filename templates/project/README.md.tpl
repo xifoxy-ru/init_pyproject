@@ -1,20 +1,30 @@
 # __PROJECT_NAME__
 
-## Overview
+Python project initialized with uv.
 
-This project was initialized with a modular uv-based Python project initializer.
+## Project info
+
+| Item | Value |
+|---|---|
+| Python | __PYTHON_VERSION__ |
+| Distribution name | `__DISTRIBUTION_NAME__` |
+| Package name | `__PACKAGE_NAME__` |
+| CLI name | `__CLI_NAME__` |
+| Layout | `__LAYOUT__` |
+| Build backend | `hatchling` |
 
 ## Structure
 
 ```text
 .
 ├── main.py
-├── src/
-│   └── __PACKAGE_NAME__/
-│       ├── __init__.py
-│       ├── __main__.py
-│       ├── app.py
-│       └── cli.py
+├── pyproject.toml
+├── Makefile
+├── __PACKAGE_DIR__/
+│   ├── __init__.py
+│   ├── __main__.py
+│   ├── app.py
+│   └── cli.py
 └── tests/
     └── test_app.py
 ```
@@ -22,76 +32,52 @@ This project was initialized with a modular uv-based Python project initializer.
 ## Run
 
 ```bash
+uv run python main.py
+uv run python -m __PACKAGE_NAME__
+uv run __CLI_NAME__
+```
+
+Or use Makefile:
+
+```bash
 make run
-```
-
-Module execution is also supported:
-
-```bash
 make run-module
+make run-cli
 ```
 
-## Run with stdin input
+## Input file run
 
 ```bash
+uv run python main.py < input.txt
 make run-input
 ```
 
-## Dependency model
+## Development
 
-Runtime dependencies:
+```bash
+uv sync
+make test
+make format
+make check
+```
+
+## Dependencies
+
+Runtime dependency:
 
 ```bash
 uv add requests
 ```
 
-Development dependencies:
+Development dependency:
 
 ```bash
 uv add --dev pytest
 ```
 
-Development sync:
+## Build package
 
 ```bash
-uv sync
-```
-
-Production-style sync:
-
-```bash
-uv sync --no-dev
-```
-
-## Common commands
-
-```bash
-make sync
-make sync-prod
-make run
-make run-module
-make run-input
-make test
-make format
-make lint
-make type
-make coverage
-make check
-make build
-make update-hooks
-make clean
-```
-
-## Build shortcut
-
-VSCode `Cmd + Shift + B` runs:
-
-```bash
-make build
-```
-
-In this Python project, `build` means:
-
-```text
-format + check
+uv build
+make dist
 ```

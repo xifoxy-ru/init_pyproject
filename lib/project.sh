@@ -9,12 +9,12 @@ render_project_files() {
     local template_root="${SCRIPT_DIR}/templates"
 
     log_info "프로젝트 디렉토리 구조를 생성합니다."
-    mkdir -p "src/${PACKAGE_NAME}" tests scripts
-    touch "src/${PACKAGE_NAME}/__init__.py"
+    mkdir -p "$PACKAGE_DIR" tests scripts
+    touch "${PACKAGE_DIR}/__init__.py"
 
-    render_template "${template_root}/project/app.py.tpl" "src/${PACKAGE_NAME}/app.py"
-    render_template "${template_root}/project/cli.py.tpl" "src/${PACKAGE_NAME}/cli.py"
-    render_template "${template_root}/project/__main__.py.tpl" "src/${PACKAGE_NAME}/__main__.py"
+    render_template "${template_root}/project/app.py.tpl" "${PACKAGE_DIR}/app.py"
+    render_template "${template_root}/project/cli.py.tpl" "${PACKAGE_DIR}/cli.py"
+    render_template "${template_root}/project/__main__.py.tpl" "${PACKAGE_DIR}/__main__.py"
     render_template "${template_root}/project/main.py.tpl" "main.py"
     render_template "${template_root}/project/test_app.py.tpl" "tests/test_app.py"
     render_template "${template_root}/project/pyproject.toml.tpl" "pyproject.toml"
@@ -49,7 +49,7 @@ install_pre_commit_hook() {
     fi
 
     log_info "pre-commit Git hook을 설치합니다."
-    .venv/bin/python -m pre_commit install
+    uv run pre-commit install
 }
 
 run_initial_checks() {
@@ -58,10 +58,20 @@ run_initial_checks() {
         return
     fi
 
-    log_info "초기 검사를 실행합니다."
-    .venv/bin/python -m black .
-    .venv/bin/python -m isort .
-    PYTHONPATH=src .venv/bin/python -m pytest
+    log_info "초기 smoke test를 실행합니다."
+    uv run python -c "import ${PACKAGE_NAME}; print(${PACKAGE_NAME}.__name__)"
+    uv run python main.py
+    uv run python -m "${PACKAGE_NAME}"
+    uv run "${CLI_NAME}"
+
+    log_info "초기 포맷/품질 검사를 실행합니다."
+    uv run black .
+    uv run isort .
+    uv run black --check .
+    uv run isort --check-only .
+    uv run ruff check .
+    uv run mypy ${TYPE_TARGETS}
+    uv run pytest
 }
 
 print_next_steps() {
@@ -79,6 +89,7 @@ make sync
 make sync-prod
 make run
 make run-module
+make run-cli
 make run-input
 make test
 make format
@@ -88,5 +99,11 @@ make coverage
 make check
 make build
 make update-hooks
+
+Direct commands
+---------------
+uv run python main.py
+uv run python -m ${PACKAGE_NAME}
+uv run ${CLI_NAME}
 NEXT
 }

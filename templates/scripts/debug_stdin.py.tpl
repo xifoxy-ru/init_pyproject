@@ -3,7 +3,7 @@ import runpy
 import sys
 
 
-def main() -> None:
+def main() -> int:
     input_path = Path("input.txt")
 
     if not input_path.exists():
@@ -13,6 +13,8 @@ def main() -> None:
         sys.stdin = file
         runpy.run_path("main.py", run_name="__main__")
 
+    return 0
+
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

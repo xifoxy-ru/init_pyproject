@@ -4,7 +4,7 @@
 
   "python.analysis.typeCheckingMode": "basic",
   "python.analysis.extraPaths": [
-    "${workspaceFolder}/src"
+    "${workspaceFolder}/__SOURCE_ROOT__"
   ],
 
   "editor.formatOnSave": true,

@@ -19,12 +19,15 @@ main() {
     print_plan
 
     require_command "uv"
-    require_command "git"
+
+    if [ "$ENABLE_GIT" = "true" ] || [ "$ENABLE_PRE_COMMIT" = "true" ]; then
+        require_command "git"
+    fi
 
     initialize_project_directory
+    render_project_files
     initialize_git_repository
     initialize_python_environment
-    render_project_files
     sync_development_environment
     install_pre_commit_hook
     run_initial_checks

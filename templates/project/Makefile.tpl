@@ -1,15 +1,9 @@
 UV := uv
-PYTHON := .venv/bin/python
-BLACK := .venv/bin/black
-ISORT := .venv/bin/isort
-RUFF := .venv/bin/ruff
-PYLINT := .venv/bin/pylint
-PYTEST := .venv/bin/pytest
-MYPY := .venv/bin/mypy
-COVERAGE := .venv/bin/coverage
 PACKAGE := __PACKAGE_NAME__
+CLI := __CLI_NAME__
+TYPE_TARGETS := __TYPE_TARGETS__
 
-.PHONY: sync sync-prod run run-module run-input test lint format type coverage check build update-hooks clean
+.PHONY: sync sync-prod run run-module run-cli run-input test lint format type coverage check build dist update-hooks clean
 
 sync:
 	$(UV) sync
@@ -18,43 +12,52 @@ sync-prod:
 	$(UV) sync --no-dev
 
 run:
-	PYTHONPATH=src $(PYTHON) main.py
+	$(UV) run python main.py
 
 run-module:
-	PYTHONPATH=src $(PYTHON) -m $(PACKAGE)
+	$(UV) run python -m $(PACKAGE)
+
+run-cli:
+	$(UV) run $(CLI)
 
 run-input:
-	PYTHONPATH=src $(PYTHON) main.py < input.txt
+	$(UV) run python main.py < input.txt
 
 test:
-	PYTHONPATH=src $(PYTEST)
+	$(UV) run pytest
 
 lint:
-	$(RUFF) check .
-	$(PYLINT) src tests main.py scripts
+	$(UV) run ruff check .
+	$(UV) run pylint $(TYPE_TARGETS) tests
 
 format:
-	$(BLACK) .
-	$(ISORT) .
+	$(UV) run black .
+	$(UV) run isort .
 
 type:
-	MYPYPATH=src $(MYPY) src main.py scripts
+	$(UV) run mypy $(TYPE_TARGETS)
 
 coverage:
-	$(COVERAGE) run -m pytest
-	$(COVERAGE) report -m
+	$(UV) run coverage run -m pytest
+	$(UV) run coverage report -m
 
 check:
-	$(BLACK) --check .
-	$(ISORT) --check-only .
-	$(RUFF) check .
-	$(PYLINT) src tests main.py scripts
-	MYPYPATH=src $(MYPY) src main.py scripts
-	PYTHONPATH=src $(PYTEST)
+	$(UV) run python -c "import $(PACKAGE); print($(PACKAGE).__name__)"
+	$(UV) run python main.py
+	$(UV) run python -m $(PACKAGE)
+	$(UV) run $(CLI)
+	$(UV) run black --check .
+	$(UV) run isort --check-only .
+	$(UV) run ruff check .
+	$(UV) run mypy $(TYPE_TARGETS)
+	$(UV) run pytest
 
 build:
 	$(MAKE) format
 	$(MAKE) check
+
+dist:
+	$(UV) build
 
 update-hooks:
 	./scripts/update_hooks.sh
@@ -64,4 +67,4 @@ clean:
 	find . -type d -name ".pytest_cache" -exec rm -rf {} +
 	find . -type d -name ".mypy_cache" -exec rm -rf {} +
 	find . -type d -name ".ruff_cache" -exec rm -rf {} +
-	rm -rf htmlcov .coverage
+	rm -rf htmlcov .coverage dist build *.egg-info src/*.egg-info
